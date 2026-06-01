@@ -1,0 +1,499 @@
+
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sanah Helwah Sahabatku Dunia Akhirat!</title>
+    <!-- Google Fonts untuk Tipografi Premium -->
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome untuk ikon kawalan muzik dan utiliti -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Canvas Confetti Library untuk impak visual letupan parti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        :root {
+            --primary-dark: #111827;
+            --accent-gold: #d4af37;
+            --accent-gold-glow: rgba(212, 175, 55, 0.3);
+            --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #311042 100%);
+            --card-bg: rgba(255, 255, 255, 0.03);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            color: var(--text-main);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 24px;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Elemen Pencahayaan Ambient di Latar Belakang (Glassmorphism Effect) */
+        body::before {
+            content: '';
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(212, 175, 55, 0.15) 0%, transparent 70%);
+            top: 20%;
+            left: 25%;
+            z-index: 0;
+            pointer-events: none;
+        }
+        body::after {
+            content: '';
+            position: absolute;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(147, 51, 234, 0.15) 0%, transparent 70%);
+            bottom: 15%;
+            right: 20%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* Container Utama */
+        .container {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 500px;
+            perspective: 1000px; /* Diperlukan untuk kesan 3D depth */
+        }
+
+        /* Kad Utama Bertaraf Eksklusif */
+        .main-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--card-border);
+            border-radius: 32px;
+            padding: 48px 36px;
+            text-align: center;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5),
+                        0 0 40px rgba(212, 175, 55, 0.05);
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .main-card:hover {
+            transform: translateY(-8px) scale(1.01);
+            border-color: rgba(212, 175, 55, 0.3);
+            box-shadow: 0 35px 60px -12px rgba(0, 0, 0, 0.6),
+                        0 0 50px rgba(212, 175, 55, 0.15);
+        }
+
+        /* Audio Player Mini Yang Kemas & Profesional */
+        .audio-container {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 12px 20px;
+            display: inline-flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 32px;
+            transition: all 0.3s ease;
+        }
+
+        .audio-container:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(212, 175, 55, 0.2);
+        }
+
+        .play-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: var(--accent-gold);
+            border: none;
+            color: var(--primary-dark);
+            font-size: 16px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 12px rgba(212, 175, 55, 0.3);
+        }
+
+        .play-btn:hover {
+            transform: scale(1.1);
+            background: #f1da7a;
+            box-shadow: 0 6px 16px rgba(212, 175, 55, 0.5);
+        }
+
+        .track-info {
+            text-align: left;
+        }
+
+        .track-title {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-main);
+            letter-spacing: 0.5px;
+        }
+
+        .track-status {
+            font-size: 0.75rem;
+            color: var(--accent-gold);
+            font-weight: 500;
+        }
+
+        /* Animasi Wave Visualizer Muzik */
+        .music-waves {
+            display: flex;
+            align-items: flex-end;
+            gap: 3px;
+            height: 16px;
+        }
+
+        .wave-bar {
+            width: 3px;
+            height: 4px;
+            background-color: var(--accent-gold);
+            border-radius: 2px;
+            transition: height 0.3s ease;
+        }
+
+        .playing .wave-bar {
+            animation: bounce 0.8s ease-in-out infinite alternate;
+        }
+        .playing .wave-bar:nth-child(2) { animation-delay: 0.2s; }
+        .playing .wave-bar:nth-child(3) { animation-delay: 0.4s; }
+        .playing .wave-bar:nth-child(4) { animation-delay: 0.1s; }
+
+        @keyframes bounce {
+            100% { height: 16px; }
+        }
+
+        /* Seni Tipografi */
+        h1 {
+            font-family: 'Cinzel', serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            background: linear-gradient(135deg, #ffffff 30%, #f3d17c 70%, #b8860b 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            color: var(--accent-gold);
+            margin-bottom: 40px;
+            opacity: 0.9;
+        }
+
+        /* Kek Hari Lahir Dengan Sentuhan Glow */
+        .cake-wrapper {
+            position: relative;
+            display: inline-block;
+            margin-bottom: 40px;
+        }
+
+        .cake-wrapper::after {
+            content: '';
+            position: absolute;
+            width: 120px;
+            height: 120px;
+            background: radial-gradient(circle, rgba(212, 175, 55, 0.2) 0%, transparent 70%);
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: -1;
+        }
+
+        .cake {
+            font-size: 80px;
+            filter: drop-shadow(0 0 15px rgba(212, 175, 55, 0.3));
+            animation: float 4s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-12px) rotate(2deg); }
+        }
+
+        .intro-text {
+            font-size: 1rem;
+            color: var(--text-muted);
+            line-height: 1.7;
+            font-weight: 300;
+            max-width: 380px;
+            margin: 0 auto 40px auto;
+        }
+
+        /* Butang CTA Utama Ultra-Premium */
+        .cta-button {
+            position: relative;
+            background: transparent;
+            border: none;
+            padding: 16px 36px;
+            width: 100%;
+            color: var(--primary-dark);
+            font-size: 0.95rem;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            cursor: pointer;
+            z-index: 1;
+            transition: all 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        .cta-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, #dfba46 0%, #f5e396 50%, #d4af37 100%);
+            border-radius: 16px;
+            z-index: -1;
+            transition: all 0.4s ease;
+            box-shadow: 0 8px 24px rgba(212, 175, 55, 0.3);
+        }
+
+        .cta-button:hover::before {
+            box-shadow: 0 12px 32px rgba(212, 175, 55, 0.5);
+            filter: brightness(1.05);
+        }
+
+        .cta-button:active {
+            transform: scale(0.98);
+        }
+
+        /* Kotak Mesej Rahsia / Ucapan Khas (Premium Reveal) */
+        .message-box {
+            max-height: 0;
+            overflow: hidden;
+            opacity: 0;
+            transform: translateY(15px);
+            transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+            margin-top: 0;
+        }
+
+        .message-box.show {
+            max-height: 500px;
+            opacity: 1;
+            transform: translateY(0);
+            margin-top: 36px;
+        }
+
+        .message-inner {
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 20px;
+            padding: 28px;
+            text-align: left;
+            border: 1px dashed rgba(212, 175, 55, 0.2);
+            position: relative;
+        }
+
+        .message-inner::before {
+            content: '“';
+            font-family: 'Cinzel', serif;
+            position: absolute;
+            font-size: 5rem;
+            color: rgba(212, 175, 55, 0.08);
+            top: -10px;
+            left: 15px;
+            line-height: 1;
+        }
+
+        .message-inner h3 {
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: var(--accent-gold);
+            margin-bottom: 12px;
+            letter-spacing: 0.5px;
+        }
+
+        .message-inner p {
+            font-size: 0.95rem;
+            color: #d1d5db;
+            line-height: 1.8;
+            font-weight: 400;
+            font-style: italic;
+        }
+
+        /* Responsif untuk paparan mudah alih */
+        @media (max-width: 480px) {
+            .main-card {
+                padding: 36px 24px;
+            }
+            h1 {
+                font-size: 2rem;
+            }
+            .cake {
+                font-size: 70px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Audio Element Menggunakan Instrumen Piano Instrumen Lembut Sedia Ada Sebagai Musik Latar Premium -->
+    <audio id="bgMusic" loop preload="auto">
+        <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mp3">
+    </audio>
+
+    <div class="container">
+        <div class="main-card">
+            
+            <!-- Elemen Audio Player Atas Sisi Kanan/Tengah -->
+            <div class="audio-container" id="audioContainer">
+                <button class="play-btn" id="playBtn" onclick="toggleMusic()" aria-label="Mainkan Muzik">
+                    <i class="fas fa-play" id="playIcon"></i>
+                </button>
+                <div class="track-info">
+                    <div class="track-title">Special Birthday Background</div>
+                    <div class="track-status" id="trackStatus">Muzik Dihentikan</div>
+                </div>
+                <div class="music-waves" id="musicWaves">
+                    <div class="wave-bar"></div>
+                    <div class="wave-bar"></div>
+                    <div class="wave-bar"></div>
+                    <div class="wave-bar"></div>
+                </div>
+            </div>
+
+            <!-- Kandungan Utama Kad -->
+            <h1>Sanah Helwah</h1>
+            <div class="subtitle">Sahabat Dunia Akhirat</div>
+            
+            <div class="cake-wrapper">
+                <div class="cake">🎂</div>
+            </div>
+            
+            <p class="intro-text">
+                Halaman eksklusif ini direka khas dengan penuh apresiasi untuk meraikan hari keputeraan seorang insan yang amat bernilai dalam hidup ini.
+            </p>
+            
+            <button class="cta-button" onclick="celebrateAndReveal()">
+                Buka Mesej Khas & 🎉
+            </button>
+
+            <!-- Kotak Paparan Ucapan Eksklusif -->
+            <div id="secretMessage" class="message-box">
+                <div class="message-inner">
+                    <h3>Daripada Sahabat Setiamu,</h3>
+                    <p>
+                        "Selamat hari lahir buat sahabat sejati. Terima kasih atas segala keikhlasan, pengorbanan, dan ukhuwah yang terbina dalam susah serta senang. Semoga Allah SWT sentiasa mengurniakan keberkatan umur, kesihatan yang afiyah, perlindungan-Nya, serta kejayaan hakiki di dunia mahupun di akhirat. Amin Ya Rabbal Alamin. ❤️"
+                    </p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        const music = document.getElementById('bgMusic');
+        const playBtn = document.getElementById('playBtn');
+        const playIcon = document.getElementById('playIcon');
+        const trackStatus = document.getElementById('trackStatus');
+        const audioContainer = document.getElementById('audioContainer');
+
+        // Fungsi Mengetuai Main/Henti Audio
+        function toggleMusic() {
+            if (music.paused) {
+                playMusic();
+            } else {
+                pauseMusic();
+            }
+        }
+
+        function playMusic() {
+            music.play().then(() => {
+                playIcon.className = 'fas fa-pause';
+                trackStatus.textContent = 'Muzik Sedang Dimainkan';
+                audioContainer.classList.add('playing');
+            }).catch(err => {
+                console.log("Autoplay disekat oleh pelayar sehingga ada interaksi pengguna.", err);
+            });
+        }
+
+        function pauseMusic() {
+            music.pause();
+            playIcon.className = 'fas fa-play';
+            trackStatus.textContent = 'Muzik Dihentikan';
+            audioContainer.classList.remove('playing');
+        }
+
+        // Fungsi Utama: Letupan Confetti Premium & Dedahan Kotak Ucapan
+        function celebrateAndReveal() {
+            const msg = document.getElementById("secretMessage");
+            
+            // 1. Trigger Kesan Confetti Bertaraf Profesional (Multi-Angle Burst)
+            var duration = 3 * 1000;
+            var end = Date.now() + duration;
+
+            (function frame() {
+                // Letupan dari kiri
+                confetti({
+                    particleCount: 3,
+                    angle: 60,
+                    spread: 55,
+                    origin: { x: 0, y: 0.8 },
+                    colors: ['#d4af37', '#ffffff', '#aa7c11', '#f5e396']
+                });
+                // Letupan dari kanan
+                confetti({
+                    particleCount: 3,
+                    angle: 120,
+                    spread: 55,
+                    origin: { x: 1, y: 0.8 },
+                    colors: ['#d4af37', '#ffffff', '#aa7c11', '#f5e396']
+                });
+
+                if (Date.now() < end) {
+                    requestAnimationFrame(frame);
+                }
+            }());
+
+            // Tambahan letupan besar di tengah kad
+            confetti({
+                particleCount: 80,
+                spread: 70,
+                origin: { y: 0.6 },
+                colors: ['#d4af37', '#ffffff', '#ff758c', '#1e1b4b']
+            });
+
+            // 2. Mainkan muzik secara automatik sebaik sahaja butang ditekan (Sebab browser membenarkan selepas interaksi)
+            if (music.paused) {
+                playMusic();
+            }
+
+            // 3. Paparkan / Sorokkan Mesej Rahsia dengan Smooth Transition
+            if (msg.classList.contains("show")) {
+                msg.classList.remove("show");
+            } else {
+                msg.classList.add("show");
+                // Auto scroll ke bawah dengan lancar untuk pembacaan optimum
+                setTimeout(() => {
+                    msg.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }, 300);
+            }
+        }
+    </script>
+
+</body>
+</html>
+
